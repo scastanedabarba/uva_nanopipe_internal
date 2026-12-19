@@ -11,7 +11,7 @@ command -v pod5 >/dev/null; [[ -x $DORADO && -d $MODEL ]] || { echo 'Dorado or S
 find "$MODELS_DIR" -maxdepth 1 -type d -name 'dna_r10.4.1_e8.2_5khz_stereo@*' | grep -q . || { echo 'No stereo model installed' >&2;exit 1; }
 PREP="$RUN_DIR/basecalling/$RUN/work/preparation"; mkdir -p "$PREP/channel_split" "$PREP/batch_lists"
 [[ -s $MAPPING ]] || { echo 'Missing mapping' >&2;exit 1; }
-find "$RAW" -type f -name '*.pod5' | sort > "$PREP/pod5.list"
+find -L "$RAW" -type f -name '*.pod5' | sort > "$PREP/pod5.list"
 [[ -s $PREP/pod5.list ]] || { echo 'No POD5 files' >&2;exit 1; }
 # Input fingerprint prevents reusing stale channel splits when raw POD5 inputs change.
 python3 - "$PREP/pod5.list" "$PREP/input_fingerprint.new" <<'PY2'
@@ -40,7 +40,7 @@ while IFS= read -r f;do [[ -s $f ]] || { echo "Missing prepared POD5: $f" >&2;ex
 rm -f "$PREP/batch_lists"/channel_batch.*
 split -l 1 "$PREP/channel_pod5.list" "$PREP/batch_lists/channel_batch."
 # Metadata provenance; final_summary may be absent in exported POD5-only datasets.
-find "$RAW" -type f -name 'final_summary*.txt' | sort > "$PREP/final_summaries.list"
+find -L "$RAW" -type f -name 'final_summary*.txt' | sort > "$PREP/final_summaries.list"
 if [[ -s $PREP/final_summaries.list ]];then
  grep -h '^protocol=' $(cat "$PREP/final_summaries.list") | grep -F "$KIT" >/dev/null || { echo "Kit $KIT not found in final_summary metadata" >&2;exit 1; }
 fi

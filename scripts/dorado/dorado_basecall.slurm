@@ -22,7 +22,7 @@ for batch in "${BATCHES[@]}";do
  rm -f "$chunk";mkdir -p "$stage"
  while IFS= read -r f;do [[ -s $f ]] || { echo "Missing $f" >&2;exit 1; };ln -sf "$(realpath "$f")" "$stage/";done < "$batch"
  success=0
- for attempt in 1 2 3 4 5;do
+ for attempt in {1..10};do
   echo "Attempt $attempt $name" >> "$log";rm -f "$chunk"
   set +e
   printf '%q ' "$DORADO" duplex --device cuda:0 --batchsize 32 --models-directory "$MODELS_DIR" --recursive -v -v "$MODEL_PATH" "$stage" >> "$OUT/basecalling.commands.txt"
@@ -34,7 +34,7 @@ for batch in "${BATCHES[@]}";do
  done
  if (( ! success ));then
   mkdir -p "$OUT/work/failed_batches/$name";cp "$batch" "$OUT/work/failed_batches/$name/batch.list";cp "$log" "$OUT/work/failed_batches/$name/dorado.log"
-  echo "Failed $name after five attempts" >&2;exit 1
+  echo "Failed $name after ten attempts" >&2;exit 1
  fi
  # Keep staged channel links and all chunk files for later storage review.
 done
